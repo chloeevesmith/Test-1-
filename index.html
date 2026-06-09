@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Marwyn Returns Calculator</title>
+<style>
+  :root {
+    --orange: #E87722;
+    --orange-dark: #C95F12;
+    --grey-bg: #F4F4F4;
+    --grey-line: #DCDCDC;
+    --grey-mid: #6B6B6B;
+    --black: #1A1A1A;
+    --white: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    background: var(--grey-bg);
+    color: var(--black);
+    line-height: 1.4;
+    display: flex;
+    justify-content: center;
+    padding: 40px 16px;
+    min-height: 100vh;
+  }
+
+  .card {
+    background: var(--white);
+    width: 100%;
+    max-width: 560px;
+    border-radius: 10px;
+    box-shadow: 0 2px 18px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+  }
+
+  /* Header / brand bar */
+  .header {
+    border-top: 5px solid var(--orange);
+    padding: 28px 36px 20px;
+    border-bottom: 1px solid var(--grey-line);
+  }
+  .brand {
+    font-size: 34px;
+    letter-spacing: 3px;
+    font-weight: 300;
+    color: var(--orange);
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+  .brand span { color: var(--orange); }
+  h1 {
+    margin: 4px 0 0;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--grey-mid);
+  }
+
+  .body { padding: 28px 36px 36px; }
+
+  /* Inputs */
+  .field { margin-bottom: 20px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--grey-mid);
+    margin-bottom: 6px;
+  }
+  input, select {
+    width: 100%;
+    padding: 11px 13px;
+    font-size: 16px;
+    color: var(--black);
+    border: 1px solid var(--grey-line);
+    border-radius: 6px;
+    background: var(--white);
+    font-family: inherit;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(232, 119, 34, 0.15);
+  }
+
+  .row { display: flex; gap: 16px; }
+  .row .field { flex: 1; }
+
+  /* Results */
+  .results {
+    margin-top: 8px;
+    border-top: 1px solid var(--grey-line);
+    padding-top: 26px;
+  }
+  .placeholder {
+    color: var(--grey-mid);
+    font-size: 15px;
+    text-align: center;
+    padding: 18px 0 4px;
+  }
+  .headlines { display: flex; gap: 16px; }
+  .headline {
+    flex: 1;
+    background: var(--grey-bg);
+    border-radius: 8px;
+    padding: 18px 20px;
+    text-align: center;
+  }
+  .headline .h-label {
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--grey-mid);
+    font-weight: 600;
+  }
+  .headline .h-value {
+    font-size: 38px;
+    font-weight: 700;
+    color: var(--orange);
+    margin-top: 6px;
+  }
+
+  .supporting {
+    display: flex;
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .support {
+    flex: 1;
+    padding: 4px 2px;
+  }
+  .support .s-label {
+    font-size: 12px;
+    color: var(--grey-mid);
+    font-weight: 600;
+  }
+  .support .s-value {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--black);
+    margin-top: 2px;
+  }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="brand">MAR<span>WYN</span></div>
+      <h1>Returns Calculator</h1>
+    </div>
+
+    <div class="body">
+      <div class="field">
+        <label for="currency">Currency</label>
+        <select id="currency">
+          <option value="GBP">£  Pounds (GBP)</option>
+          <option value="USD">$  Dollars (USD)</option>
+          <option value="EUR">€  Euros (EUR)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="invested">Money invested</label>
+        <input id="invested" type="number" inputmode="decimal" placeholder="e.g. 1000000" min="0" />
+      </div>
+
+      <div class="field">
+        <label for="returned">Money returned</label>
+        <input id="returned" type="number" inputmode="decimal" placeholder="e.g. 2500000" min="0" />
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="start">Start date</label>
+          <input id="start" type="date" />
+        </div>
+        <div class="field">
+          <label for="end">End date</label>
+          <input id="end" type="date" />
+        </div>
+      </div>
+
+      <div class="results">
+        <div id="placeholder" class="placeholder">
+          Fill in all the boxes above to see your return.
+        </div>
+
+        <div id="output" class="hidden">
+          <div class="headlines">
+            <div class="headline">
+              <div class="h-label">Money multiple</div>
+              <div class="h-value" id="multiple">—</div>
+            </div>
+            <div class="headline">
+              <div class="h-label">Annualised IRR</div>
+              <div class="h-value" id="irr">—</div>
+            </div>
+          </div>
+          <div class="supporting">
+            <div class="support">
+              <div class="s-label">Profit</div>
+              <div class="s-value" id="profit">—</div>
+            </div>
+            <div class="support">
+              <div class="s-label">Holding period</div>
+              <div class="s-value" id="holding">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  var MS_PER_DAY = 1000 * 60 * 60 * 24;
+  var DAYS_PER_YEAR = 365.25;
+
+  var els = {
+    currency: document.getElementById('currency'),
+    invested: document.getElementById('invested'),
+    returned: document.getElementById('returned'),
+    start: document.getElementById('start'),
+    end: document.getElementById('end'),
+    placeholder: document.getElementById('placeholder'),
+    output: document.getElementById('output'),
+    multiple: document.getElementById('multiple'),
+    irr: document.getElementById('irr'),
+    profit: document.getElementById('profit'),
+    holding: document.getElementById('holding')
+  };
+
+  function recalc() {
+    var invested = parseFloat(els.invested.value);
+    var returned = parseFloat(els.returned.value);
+    var startStr = els.start.value;
+    var endStr = els.end.value;
+
+    // Validation: all four inputs must be present and sensible.
+    var valid =
+      !isNaN(invested) && invested > 0 &&
+      !isNaN(returned) && returned >= 0 &&
+      startStr && endStr;
+
+    var years = null;
+    if (valid) {
+      var startDate = new Date(startStr);
+      var endDate = new Date(endStr);
+      years = (endDate - startDate) / MS_PER_DAY / DAYS_PER_YEAR;
+      if (!(years > 0)) {
+        valid = false; // end date must be after start date
+      }
+    }
+
+    if (!valid) {
+      els.output.classList.add('hidden');
+      els.placeholder.classList.remove('hidden');
+      return;
+    }
+
+    // Maths
+    var multiple = returned / invested;
+    var irr = Math.pow(multiple, 1 / years) - 1;
+    var profit = returned - invested;
+
+    // Formatters
+    var moneyFmt = new Intl.NumberFormat('en-GB', {
+      style: 'currency',
+      currency: els.currency.value,
+      maximumFractionDigits: 0
+    });
+
+    els.multiple.textContent = multiple.toFixed(1) + 'x';
+    els.irr.textContent = (irr * 100).toFixed(1) + '%';
+    els.profit.textContent = moneyFmt.format(profit);
+    els.holding.textContent = years.toFixed(1) + (years.toFixed(1) === '1.0' ? ' year' : ' years');
+
+    els.placeholder.classList.add('hidden');
+    els.output.classList.remove('hidden');
+  }
+
+  // Live updating on every change / keystroke.
+  ['currency', 'invested', 'returned', 'start', 'end'].forEach(function (k) {
+    els[k].addEventListener('input', recalc);
+    els[k].addEventListener('change', recalc);
+  });
+
+  recalc();
+</script>
+</body>
+</html>
